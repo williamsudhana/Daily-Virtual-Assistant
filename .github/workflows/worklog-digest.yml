@@ -1,0 +1,32 @@
+name: WORKLOG Daily Digest
+
+on:
+  schedule:
+    # Default: 09:00 UTC daily. Adjust cron + TZ_OFFSET to match your timezone.
+    # Examples:
+    #   08:00 WIB (UTC+7)  → cron: '0 1 * * *',  TZ_OFFSET: 7
+    #   08:00 SGT (UTC+8)  → cron: '0 0 * * *',  TZ_OFFSET: 8
+    #   08:00 CET (UTC+1)  → cron: '0 7 * * *',  TZ_OFFSET: 1
+    #   08:00 EST (UTC-5)  → cron: '0 13 * * *', TZ_OFFSET: -5
+    - cron: '0 9 * * *'
+  workflow_dispatch:  # manual trigger from the Actions tab
+
+permissions:
+  contents: read
+
+jobs:
+  digest:
+    runs-on: ubuntu-latest
+    env:
+      FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Send WORKLOG Recap
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          VAULT_PATH: ${{ github.workspace }}
+          PROJECTS_DIR: Projects
+          TZ_OFFSET: 0
+        run: python3 .github/scripts/worklog_digest.py
